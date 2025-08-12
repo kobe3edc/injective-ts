@@ -219,7 +219,10 @@ export class IndexerGrpcTransactionApi extends BaseGrpcConsumer {
     message: Record<string, any>
   }) {
     const parsedTypedData = JSON.parse(txResponse.data)
-    const publicKeyHex = recoverTypedSignaturePubKey(parsedTypedData, signature)
+    const publicKeyHex = await recoverTypedSignaturePubKey(
+      parsedTypedData,
+      signature,
+    )
 
     const cosmosPubKey = InjectiveExchangeRpc.CosmosPubKey.create()
     cosmosPubKey.type = txResponse.pubKeyType

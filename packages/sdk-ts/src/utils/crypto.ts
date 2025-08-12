@@ -1,10 +1,10 @@
 // import CryptoEs from 'crypto-es'
 import CryptoEs from 'crypto-js'
 import { secp256k1 } from '@noble/curves/secp256k1'
-import keccak256 from 'keccak256'
+import { keccak256 } from 'viem'
 import {
-  TypedMessage,
-  MessageTypes,
+  type TypedMessage,
+  type MessageTypes,
   TypedDataUtils,
   SignTypedDataVersion,
 } from '@metamask/eth-sig-util'
@@ -109,7 +109,7 @@ export const publicKeyToAddress = function (
     throw new Error('Expected pubKey to be of length 64')
   }
 
-  return keccak256(Buffer.from(pubKey)).subarray(-20)
+  return keccak256(Buffer.from(pubKey), 'bytes').subarray(-20)
 }
 
 export const sanitizeTypedData = <

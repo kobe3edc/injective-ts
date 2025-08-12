@@ -1,5 +1,4 @@
 import secp256k1 from 'secp256k1'
-import keccak256 from 'keccak256'
 import { generateMnemonic } from 'bip39'
 import {
   CosmosTxV1Beta1Tx,
@@ -8,6 +7,7 @@ import {
 import { GeneralException } from '@injectivelabs/exceptions'
 import { ChainId, EvmChainId } from '@injectivelabs/ts-types'
 import { Wallet, HDNodeWallet, Signature, getBytes, concat } from 'ethers'
+import { keccak256, toBytes } from 'viem'
 import { signTypedData, SignTypedDataVersion } from '@metamask/eth-sig-util'
 import {
   DEFAULT_DERIVATION_PATH,
@@ -163,7 +163,7 @@ export class PrivateKey {
       ? wallet.privateKey.slice(2)
       : wallet.privateKey
     const privateKey = Uint8Array.from(Buffer.from(privateKeyHex, 'hex'))
-    const { signature } = secp256k1.ecdsaSign(msgHash, privateKey)
+    const { signature } = secp256k1.ecdsaSign(toBytes(msgHash), privateKey)
 
     return signature
   }
@@ -246,7 +246,7 @@ export class PrivateKey {
    * @param {any} eip712: the EIP712 typed data to verify against
    * @param {string} publicKey: the public key to verify against in hex
    * */
-  public static verifySignature({
+  public static async verifySignature({
     signature,
     eip712,
     publicKey,
@@ -254,12 +254,12 @@ export class PrivateKey {
     signature: string /* in hex */
     eip712: any
     publicKey: string /* in hex */
-  }): boolean {
+  }): Promise<boolean> {
     const publicKeyInHex = publicKey.startsWith('0x')
       ? publicKey
       : `0x${publicKey}`
 
-    const recoveredPubKey = recoverTypedSignaturePubKey(eip712, signature)
+    const recoveredPubKey = await recoverTypedSignaturePubKey(eip712, signature)
     const recoveredPubKeyInHex = recoveredPubKey.startsWith('0x')
       ? recoveredPubKey
       : `0x${recoveredPubKey}`
@@ -285,15 +285,15 @@ export class PrivateKey {
    * @param {any} eip712: the EIP712 typed data to verify against
    * @param {string} publicKey: the public key to verify against in hex
    * */
-  public verifyThisPkSignature({
+  public async verifyThisPkSignature({
     signature,
     eip712,
   }: {
     signature: string /* in hex */
     eip712: any
-  }): boolean {
+  }): Promise<boolean> {
     const publicKeyInHex = `0x${this.toPublicKey().toHex()}`
-    const recoveredPubKey = recoverTypedSignaturePubKey(eip712, signature)
+    const recoveredPubKey = await recoverTypedSignaturePubKey(eip712, signature)
     const recoveredPubKeyInHex = recoveredPubKey.startsWith('0x')
       ? recoveredPubKey
       : `0x${recoveredPubKey}`
@@ -319,7 +319,7 @@ export class PrivateKey {
    * @param {CosmosTxV1Beta1Tx.TxRaw} txRaw: the signature to verify in hex
    * @param {object} signer: the public key and the account number to verify against
    **/
-  public static verifyCosmosSignature({
+  public static async verifyCosmosSignature({
     txRaw,
     signer,
   }: {
@@ -328,7 +328,7 @@ export class PrivateKey {
       accountNumber: number | string
       publicKey: string /* in base64 */
     }
-  }): boolean {
+  }): Promise<boolean> {
     const { body, authInfo, signatures } = getTransactionPartsFromTxRaw(txRaw)
 
     if (authInfo.signerInfos.length > 1 || signatures.length > 1) {
@@ -400,7 +400,7 @@ export class PrivateKey {
       evmChainId: evmChainId as unknown as EvmChainId,
     })
 
-    return this.verifySignature({
+    return await this.verifySignature({
       eip712: eip712TypedData,
       signature: Buffer.from(signature).toString('hex'),
       publicKey: Buffer.from(signer.publicKey, 'base64').toString('hex'),
@@ -428,7 +428,7 @@ export class PrivateKey {
   }): boolean {
     return secp256k1.ecdsaVerify(
       Buffer.from(signature, 'hex'),
-      keccak256(signDoc),
+      toBytes(keccak256(signDoc)),
       Buffer.from(publicKey, 'hex'),
     )
   }
