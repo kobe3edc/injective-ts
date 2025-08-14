@@ -1,4 +1,4 @@
-import AccountManager from './../AccountManager.js'
+import AccountManager from '../AccountManager.js'
 import { loadTrezorConnect } from '../../lib.js'
 
 const TREZOR_CONNECT_MANIFEST = {
