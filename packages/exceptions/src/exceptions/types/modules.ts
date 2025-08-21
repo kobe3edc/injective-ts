@@ -34,6 +34,7 @@ export enum IndexerErrorModule {
   InsuranceFund = 'indexer-insurance-fund',
   Meta = 'indexer-meta',
   Mito = 'indexer-mito',
+  MegaVault = 'indexer-mega-vault',
   Dmm = 'dmm',
   OLP = 'olp',
   Referral = 'referral',
