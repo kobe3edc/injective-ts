@@ -5,7 +5,7 @@ import { Address } from '../../../../accounts/Address.js'
 import { ChainGrpcExchangeApi } from '../../../../../client/chain/grpc/ChainGrpcExchangeApi.js'
 import { domainHash, messageHash } from '../../../../../utils/crypto.js'
 import { numberToCosmosSdkDecString } from '../../../../../utils/numbers.js'
-import keccak256 from 'keccak256'
+import { keccak256 } from 'viem'
 import MsgCreateSpotLimitOrder from '../../msgs/MsgCreateSpotLimitOrder.js'
 import MsgCreateDerivativeLimitOrder from '../../msgs/MsgCreateDerivativeLimitOrder.js'
 import { InjectiveExchangeV1Beta1Exchange } from '@injectivelabs/core-proto-ts'
@@ -419,8 +419,8 @@ export class OrderHashManager {
     const bytesToHash = Buffer.concat([
       Buffer.from('19', 'hex'),
       Buffer.from('01', 'hex'),
-      domainHash(eip712),
-      messageHash(eip712),
+      Buffer.from(domainHash(eip712)),
+      Buffer.from(messageHash(eip712)),
     ])
 
     try {

@@ -1,4 +1,8 @@
-import type HDNode from 'hdkey'
+// Browser-compatible HDNode-like interface (replaces hdkey dependency)
+export interface HDNodeLike {
+  publicKey: Buffer
+  chainCode: Buffer
+}
 
 export enum TrezorDerivationPathType {
   Bip32 = 'bip32',
@@ -8,6 +12,6 @@ export enum TrezorDerivationPathType {
 
 export interface TrezorWalletInfo {
   address: string
-  hdKey: HDNode
+  hdKey: HDNodeLike
   derivationPath: string
 }
